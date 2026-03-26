@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Colmotica Control</title>
+
+    <script>
+      /** * CARGA DINÁMICA:
+       * Solo intenta cargar los scripts si NO estás en localhost.
+       * Esto evita el error 404 en tu PC y permite que el frontend cargue siempre.
+       */
+      if (
+        window.location.hostname !== "localhost" &&
+        window.location.hostname !== "127.0.0.1"
+      ) {
+        const scripts = ["/scada/vis/jquery.js.gz", "/scada/vis/core.js.gz"];
+
+        scripts.forEach((src) => {
+          // Usamos document.write para asegurar que se carguen antes que React
+          document.write('<script src="' + src + '"><\/script>');
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
