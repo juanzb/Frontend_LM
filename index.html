@@ -37,24 +37,34 @@
       }
 
       window.onload = function () {
-        if (window.localbus && window.objectStore) {
-          window.localbus.init();
+        if (window.objectStore) {
+          // Creamos nuestra propia base de datos solo con los objetos que nos importan
+          const misObjetos = [
+            {
+              id: Scada.encodeGroupAddress("1/1/1"), // Convierte a 2305
+              datatype: 1, // 1 = Booleano (On/Off)
+              name: "Luz Accion",
+            },
+            {
+              id: Scada.encodeGroupAddress("1/1/2"), // Asumiendo que esta es tu dirección de estado
+              datatype: 1,
+              name: "Luz Estado",
+            },
+            {
+              id: Scada.encodeGroupAddress("2/1/1"), // Convierte a 4353
+              datatype: 5, // 5 = Temperatura (Float)
+              name: "Temperatura",
+            },
+          ];
 
-          // --- LA SOLUCIÓN AL "CANNOT FIND OBJECT" ---
-          // Forzamos la carga de la base de datos de objetos desde el servidor
-          $.getJSON("/scada/objects.json", function (data) {
-            window.objectStore.setObjects(data);
-            window.objectStore.initialized = true;
-            console.log(
-              "✅ Base de datos de objetos cargada: " +
-                Object.keys(data).length +
-                " objetos.",
-            );
-          }).fail(function () {
-            // Si el JSON falla, intentamos el método de inicialización alternativo
-            if (typeof window.objectStore.init === "function")
-              window.objectStore.init();
-          });
+          // Usamos la función oficial que viste en el código fuente
+          window.objectStore.create(misObjetos);
+
+          // Encendemos el motor oficial de eventos
+          if (typeof window.startObjectUpdate === "function") {
+            window.startObjectUpdate();
+            console.log("✅ Motor LM iniciado con objetos inyectados.");
+          }
         }
       };
     </script>
