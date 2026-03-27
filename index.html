@@ -2,28 +2,65 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>Colmotica Control</title>
 
-    <script>
-      /** * CARGA DINÁMICA:
-       * Solo intenta cargar los scripts si NO estás en localhost.
-       * Esto evita el error 404 en tu PC y permite que el frontend cargue siempre.
-       */
-      if (
-        window.location.hostname !== "localhost" &&
-        window.location.hostname !== "127.0.0.1"
-      ) {
-        const scripts = ["/scada/vis/jquery.js.gz", "/scada/vis/core.js.gz"];
+    <script type="text/javascript">
+      window.Scada = {
+        baseMode: "scada-vis",
+        config: { server_url: "/scada/proxy" },
+      };
+      window.Globals = {
+        config: { version: "20240426" },
+        ip: window.location.hostname,
+        proxyurl: "/scada/proxy",
+      };
 
-        scripts.forEach((src) => {
-          // Usamos document.write para asegurar que se carguen antes que React
+      const lmScripts = [
+        "/scada/vis/jquery.js.gz",
+        "/scada/resources/language.js.gz",
+        "/scada/resources/lib.js.gz",
+        "/scada/vis/controls.js.gz",
+        "/scada/vis/busdecode.js.gz",
+        "/scada/vis/core.js.gz",
+        "/scada/vis/gauge.js.gz",
+        "/scada/vis/dygraph.js.gz",
+      ];
+
+      if (window.location.hostname !== "localhost") {
+        lmScripts.forEach((src) => {
           document.write('<script src="' + src + '"><\/script>');
         });
       }
+
+      window.onload = function () {
+        if (window.localbus && window.objectStore) {
+          window.localbus.init();
+
+          // --- LA SOLUCIÓN AL "CANNOT FIND OBJECT" ---
+          // Forzamos la carga de la base de datos de objetos desde el servidor
+          $.getJSON("/scada/objects.json", function (data) {
+            window.objectStore.setObjects(data);
+            window.objectStore.initialized = true;
+            console.log(
+              "✅ Base de datos de objetos cargada: " +
+                Object.keys(data).length +
+                " objetos.",
+            );
+          }).fail(function () {
+            // Si el JSON falla, intentamos el método de inicialización alternativo
+            if (typeof window.objectStore.init === "function")
+              window.objectStore.init();
+          });
+        }
+      };
     </script>
   </head>
-  <body>
+  <body class="bg-slate-950">
     <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
